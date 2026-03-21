@@ -10,6 +10,12 @@ public:
     BST(const std::string& element);
     BST(BST* l, BST* r, const std::string& element);
     virtual ~BST(); // Virtual because AVL inherits from this
+    BST*& getLeft() { return leftchild; }
+    BST*& getRight() { return rightchild; }
+    void setLeft(BST* l) { leftchild = l; }
+    void setRight(BST* r) { rightchild = r; }
+    string getData() { return data; }
+    void setData(string d) { data = d; }
 
     // Core Functions
     BST* createNode(std::string data);

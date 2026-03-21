@@ -1,0 +1,310 @@
+.cpp
+#include "AVL.h"
+#include <string>
+#include <iostream>
+#include <cstring>
+
+using namespace std;
+
+AVL::AVL():BST()
+{
+    leftchild=nullptr;
+    rightchild=nullptr;
+}
+AVL::~AVL()//:BST()
+{
+    delete rightchild;
+    delete leftchild;
+}
+AVL::AVL(AVL *l, AVL *r,string &element):BST(l,r,element)
+{
+    leftchild=l;
+    rightchild=r;
+    data=element;
+}
+
+
+
+
+int AVL::height(AVL *temp) //συνάρτηση για το ύψος του AVL
+{
+    int h = 0;
+    if (temp != nullptr) //έστω μη-κενό AVL
+    {
+        int ARISTEROheight = height(temp->leftchild);           //παίρνω το ύψος απο αριστερά
+        int DEKSIheight = height(temp->rightchild);             //και δεξιά
+        int max_height = max(ARISTEROheight, DEKSIheight);      //max των αριστερά και δεξιά υψών
+        h = max_height + 1;                                     // το τελικό ύψος του AVL αφού ξεκίνησα με h=0
+    }
+    return h;
+}
+
+int AVL::diff(AVL *a) //συνάρτηση για τη διαφορά των υψών
+{
+    int ARISTEROheight=height(a->leftchild);
+    int DEKSIheight=height(a->rightchild);
+    int fact=ARISTEROheight-DEKSIheight;
+    return fact;
+}
+
+
+AVL* AVL::LeftLeftRotate(AVL* komvos)
+{
+ 	AVL *a = komvos;                //το a έχει τη θέση του γονέα
+	AVL *b = a->leftchild;          //το a γίνεται το δεξί παιδί του b
+                                    //το b γίνεται η νέα ρίζα
+	a->leftchild = b->rightchild;
+	b->rightchild = a;
+
+	return(b);
+}
+
+
+AVL* AVL:: RightRightRotate(AVL* komvos)
+{
+    AVL *a = komvos;                //το a έχει τη θέση του γονέα
+	AVL *b = a->rightchild;         //το a γίνεται το αριστερό παιδί του b
+                                    //το b γίνεται η νέα ρίζα
+	a->rightchild = b->leftchild;
+	b->leftchild = a;
+
+	return( b );
+}
+
+
+AVL* AVL:: LeftRightRotate(AVL* komvos)
+{   AVL *a = komvos;                            //αρχικά κάνω αριστερή περιστροφή στο δεξί υποδέντρο
+	AVL *b = a->leftchild;                      //και έπειτα δεξιά περιστροφή στη ρίζα
+	AVL *c = b->rightchild;
+
+	a->leftchild = c->rightchild;
+	b->rightchild = c->leftchild;
+	c->leftchild = b;
+	c->rightchild = a;
+
+	return( c );
+}
+
+AVL* AVL:: RightLeftRotate(AVL* komvos) //mirror-function με την LeftRightRotate από πάνω
+{
+
+	AVL *a = komvos;                //αρχικά κάνω δεξιά περιστροφή στο αριστερό υποδέντρο
+	AVL *b = a->rightchild;         // και έπειτα αριστερή περιστροφή στη ρίζα
+	AVL *c = b->leftchild;
+
+	a->rightchild = c->leftchild;
+	b->leftchild = c->rightchild;
+	c->rightchild = b;
+	c->leftchild = a;
+
+	return( c );
+}
+
+
+AVL *AVL::balance(AVL *A)  //συνάρτηση που ισορροπεί το AVL
+{                           //ένα δέντρο δεν ειναι ισορροπημένο, όταν η διαφορά των υψών είναι μεγαλύτερη απο 1
+                            // ή μικρότερη απο -1.
+    int balfact = diff(A);
+    if (balfact > 1) //περίπτωση αριστερού υποδέντρου
+    {
+        if (diff (A->leftchild) > 0) //δηλαδή αν είναι "left-heavy" (έχει αριστερό child)
+            A = LeftLeftRotate (A);
+        else
+            A = LeftRightRotate (A); //ενώ αν είναι "right-heavy"(έχει δεξί παιδί)
+    }
+    else
+        if (balfact < -1) //περίπτωση δεξιού υποδέντρου
+        {
+            if (diff (A->rightchild) > 0) //δηλαδή αν είναι "left-heavy" (έχει αριστερό child)
+                A = RightLeftRotate (A);
+            else
+                A = RightRightRotate (A);   //ενώ αν είναι "right-heavy"(έχει δεξί παιδί)
+        }
+    return A;
+}
+
+
+AVL* AVL:: insertN(AVL* node, string data) //Συνάρτηση εισαγωγής
+{
+
+    if (node == nullptr)        //περίπτωση κενού δέντρου, δημιουργία νέου AVL
+    {
+        node = new AVL;
+        node->data = data;
+        node->leftchild = nullptr;
+        node->rightchild = nullptr;
+        return node;
+    }
+    else if (data< node->data)      //περιπτώσεος αν το string data εισαγωγής μικρότερo/μεγαλύτερο απο το data του AVL,
+    {                                       //και balance του AVL
+        node->leftchild = insertN(node->leftchild, data);
+        node = balance (node);
+    }
+    else if (data >= node->data)
+    {
+        node->rightchild = insertN(node->rightchild, data);
+        node = balance (node);
+    }
+    return node;
+}
+
+void AVL::deleteN(string x,AVL* &root)
+{
+	AVL* d;
+	if (root==nullptr)  //κενό AVL
+	   cout<<"String not found";
+	else
+        if ( x < root->data)  //όταν το x που θα διαγραφεί είναι μικρότερο του data του root, τότε είναι στο αριστερό υπόδεντρο
+	   deleteN(x,root->leftchild);
+	else
+        if (x > root->data)   //όταν το x που θα διαγραφεί είναι μεγαλυτερο του data του root, τότε είναι στο δεξί υπόδεντρο
+	   deleteN(x,root->rightchild);
+	else
+        if ((root->leftchild == nullptr) && (root->rightchild == nullptr)) //περίπτωση κανενός παιδιού του root (ΑVL)
+	{
+	   d=root;
+	   free(d);
+	   root=nullptr;
+
+	}
+
+	else
+        if (root->leftchild == nullptr) //περίπτωση ενός παιδιού  του root(avl)με το αριστερό NULL
+	{
+	  d=root;
+	  free(d);
+	  root=root->rightchild; //αντιγραφή περιεχομένων στο μη-κενό παιδί
+
+	}
+
+	else
+        if (root->rightchild == nullptr)    //περίπτωση ενός παιδιού  του root(avl)με το δεξί NULL
+	{
+	  d=root;
+      root=root->leftchild; //αντιγραφή περιεχομένων στο μη-κενό παιδί
+	  free(d);
+
+	}
+	else //περίπτωση κόμβου με 2 παιδιά
+	  root->data = deleteMin(root->rightchild); //παίρνω το μικρότερο στο δεξί υποδέντρο
+}
+
+string AVL::deleteMin(AVL* &thing) //βοηθητική συνάρτηση για να βρώ το μικρότερο σε αξία string
+{
+	string a;
+
+	if (thing->leftchild == nullptr) //περίπτωση κενού αριστερού παιδιού
+	{
+	  a=thing->data;
+      thing=thing->rightchild;
+	  return a;
+	}
+	else
+	{
+	  a=deleteMin(thing->leftchild);
+	  return a;
+	}
+}
+
+bool AVL::searchN(string k,AVL* &thing) //συνάρτηση εύρεσης string
+{
+	if (thing==nullptr) //Εάν το δέντρο είναι κενό, επιστρέφει FALSE.
+	   return false;
+	else
+        if (k < thing->data)           //εαν το string k που αναζητείται ειναι μικρότερο του data ,
+	   searchN(k,thing->leftchild);       //σημαίνει οτι βρίσκεται στο αριστερό υποδέντρο
+	else
+        if (k>thing->data)           //εαν το string k που αναζητείται ειναι μεγαλύτερο του data ,
+	   searchN(k,thing->rightchild);       //σημαίνει οτι βρίσκεται στο δεξί υποδέντρο
+	else
+	   return true;
+
+}
+
+void AVL::postOrder(AVL *dentro)
+{
+    if (dentro==nullptr)
+        return;
+    postOrder(dentro->leftchild);   // πρώτα ανατρέχω στο αριστερό υποδέντρο
+    postOrder(dentro->rightchild);  // μετά ανατρέχω στο δεξί υπόδεντρο
+    cout<<dentro->data<<"  ";       // τώρα εκτύπωση
+}
+
+void AVL::inOrder(AVL *dentro)
+{
+    if (dentro == nullptr)
+        return;
+    inOrder(dentro->leftchild);   // πρώτα ανατρέχω στο αριστερό υποδέντρο
+    cout<<dentro->data<<"  ";      // τώρα εκτύπωση
+    inOrder (dentro->rightchild);  // μετά ανατρέχω στο δεξί υπόδεντρο
+}
+
+void AVL::preOrder(AVL *dentro)
+{
+    if (dentro==nullptr)
+        return;
+    cout<<dentro->data<<"  ";         //πρώτα εκτυπώνω το data του x
+    preOrder(dentro->leftchild);     // μετά ανατρέχω στο αριστερό υπόδεντρο
+    preOrder(dentro->rightchild);    // τώρα ανατρέχω στο δεξί υπόδεντρο
+
+}
+
+
+
+
+
+
+
+.h
+#ifndef AVL_H
+#define AVL_H
+
+#include <BST.h>
+
+using namespace std;
+
+class AVL : public BST
+{
+    public:
+        AVL();
+        virtual ~AVL();
+
+        int height(AVL*);
+        int diff(AVL*);
+        AVL* balance(AVL*);
+        AVL* newNode(string);
+        AVL* LeftLeftRotate(AVL*);
+        AVL* LeftRightRotate(AVL*);
+        AVL* RightLeftRotate(AVL*);
+        AVL* RightRightRotate(AVL*);
+        bool searchN(string,AVL* &);
+	AVL* insertN(AVL*, string);
+        void deleteN(string,AVL* &);
+        string deleteMin(AVL* &);
+
+        void postOrder(AVL*);
+        void inOrder(AVL*);
+        void preOrder(AVL*);
+
+
+
+
+
+      /*  string Getdata() { return data; }
+        void Setdata(string val) { data = val; }
+        AVL Get*leftchild() { return *leftchild; }
+        void Set*leftchild(AVL val) { *leftchild = val; }
+        AVL Get*rightchild() { return *rightchild; }
+        void Set*rightchild(AVL val) { *rightchild = val; }
+        int Getheight() { return height; }
+        void Setheight(int val) { height = val; }*/
+
+    protected:
+
+    private:
+        string data;
+        AVL *leftchild;
+        AVL *rightchild;
+};
+
+#endif // AVL_H

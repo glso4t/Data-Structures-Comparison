@@ -1,0 +1,118 @@
+.cpp
+
+#include "Hash.h"
+#include <cstring>
+#include <string>
+#include <iostream>
+
+using std::string;
+using namespace std;
+
+Hash::Hash() //αρχικοποίηση του table
+ {
+
+    for (int i = 0; i < TABLE_SIZE; i++)
+            eisodoi[i].in_use = false;
+}
+
+
+
+
+
+ int Hash:: symboloseira(const string& s) //επιστρέφει έναν αριθμό υπολογισμένο από  τους χαρακτήρες του string
+{
+
+    int succ = 0;
+    for (size_t i = 0; i < s.length(); i++)
+        succ += s[i]; //sum
+    return int(succ);
+}
+
+
+ enter* Hash:: Struct__search_function(const string& value)
+ {
+        int i=0;
+        int hhash = symboloseira(value);
+        int sta8mish = hhash % TABLE_SIZE;
+        int step = ((hhash%TABLE_SIZE)%TABLE_SIZE);
+
+                step +=1;                    //με τον τρόπο αυτό κάθε βήμα είναι περιττός αριθμός
+        for(i=0;i < TABLE_SIZE; i++)         //και ο βρόχος επισκέπτεται κάθε είσοδο στο table
+        {
+            enter* test = &eisodoi[sta8mish];
+             if (!test->in_use)
+                return test;
+            if (test->value == value)
+                return test;
+
+        sta8mish =(sta8mish+step)%TABLE_SIZE; // no match found yet
+        }
+
+ return nullptr; //hash table is full
+
+ }
+    
+bool Hash:: searchN(string& value)
+{
+        enter* ent = Struct__search_function(value);
+        return ent->in_use && ent!=nullptr;
+
+}
+    
+void Hash:: insertN(string& value)
+{
+        enter* ent = Struct__search_function(value);
+        if (!ent->in_use && ent != nullptr)
+        {
+                ent->in_use = true;
+                ent->value = value;
+        }
+}
+
+
+
+
+.h
+
+#ifndef HASH_H
+#define HASH_H
+#include <string>
+#include <cstring>
+#include <iostream>
+#define TABLE_SIZE 4096 //πρέπει να είναι δύναμη του 2 για να λειτουργεί το Struct__search_function()
+using std::string;
+
+
+struct enter
+{
+    bool in_use;
+   string value;
+};
+
+class Hash
+{
+    public:
+        Hash();
+        virtual ~Hash();
+
+       /* unsigned int Getsymboloseira() { return symboloseira; }
+        void Setsymboloseira(unsigned int val) { symboloseira = val; }
+        bool Getin_use() { return in_use; }
+        void Setin_use(bool val) { in_use = val; }
+        string Getvalue() { return value; }
+        void Setvalue(string val) { value = val; } */
+
+        int symboloseira(const string& );
+        enter*  Struct__search_function(const string& );
+        bool searchN(string& );
+        void  insertN(string& );
+
+    protected:
+
+    private:
+
+        enter eisodoi[TABLE_SIZE];
+
+};
+
+#endif // HASH_H
